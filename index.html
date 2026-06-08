@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NexusERP — Enterprise Resource Planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/recharts@2.8.0/umd/Recharts.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0b0f;--bg2:#111318;--bg3:#181b22;--bg4:#1e2230;
+  --border:#ffffff12;--border2:#ffffff1e;
+  --text:#f0f2f8;--text2:#9ba3c4;--text3:#5a6284;
+  --accent:#6c63ff;--accent2:#8b7fff;--accent3:#4f46e5;
+  --green:#10d98a;--red:#ff5c7a;--orange:#ff9d42;--cyan:#00d4ff;
+  --card:#ffffff08;--card2:#ffffff0d;
+  --glow:rgba(108,99,255,0.35);
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+  --radius:14px;--radius2:10px;--radius3:8px;
+  --sidebar-w:240px;--sidebar-w-col:64px;
+  --transition:0.22s cubic-bezier(0.4,0,0.2,1);
+}
+body.light{
+  --bg:#f4f5f9;--bg2:#ffffff;--bg3:#f0f2f8;--bg4:#e8eaf2;
+  --border:#00000010;--border2:#0000001a;
+  --text:#0f1023;--text2:#4a5280;--text3:#9ba3c4;
+  --card:#ffffff;--card2:#f8f9ff;
+  --glow:rgba(108,99,255,0.15);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);overflow-x:hidden}
+#root{min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+button{cursor:pointer;font-family:var(--font-body);border:none;background:none}
+input,select,textarea{font-family:var(--font-body)}
+a{color:inherit;text-decoration:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* PARTICLES */
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:0.6}100%{transform:translateY(-10vh) scale(1.2);opacity:0}}
+
+/* GRADIENT ORB */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;animation:pulse 6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(1.15);opacity:0.8}}
+
+/* GLASS */
+.glass{background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border)}
+body.light .glass{background:rgba(255,255,255,0.7);border-color:var(--border2)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes countUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bounceIn{0%{transform:scale(0.3);opacity:0}50%{transform:scale(1.05)}70%{transform:scale(0.95)}100%{transform:scale(1);opacity:1}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes progressBar{from{width:0}to{width:var(--w)}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px var(--glow)}50%{box-shadow:0 0 40px var(--glow),0 0 60px var(--glow)}}
+@keyframes ripple{0%{transform:scale(0);opacity:0.4}100%{transform:scale(4);opacity:0}}
+
+/* UTILITY */
+.fade-up{animation:fadeUp 0.5s ease both}
+.fade-in{animation:fadeIn 0.4s ease both}
+.scale-in{animation:scaleIn 0.3s ease both}
+.slide-right{animation:slideRight 0.4s ease both}
+
+/* === LOGIN PAGE === */
+.login-root{display:flex;min-height:100vh;position:relative}
+.login-left{flex:1;display:none;position:relative;overflow:hidden;background:linear-gradient(135deg,#0d0e1a 0%,#0a1628 50%,#0d1420 100%)}
+@media(min-width:900px){.login-left{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px}}
+.login-right{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;min-height:100vh;background:var(--bg)}
+
+/* LOGIN FORM */
+.login-card{width:100%;max-width:420px;animation:fadeUp 0.6s ease}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:40px}
+.logo-mark{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),var(--cyan));border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px var(--glow);animation:glow 3s ease infinite}
+.logo-mark svg{color:#fff}
+.logo-text{font-family:var(--font-head);font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.logo-text span{color:var(--accent2)}
+.login-title{font-family:var(--font-head);font-size:28px;font-weight:800;margin-bottom:6px;letter-spacing:-0.5px}
+.login-subtitle{color:var(--text2);font-size:14px;margin-bottom:32px;line-height:1.5}
+.form-group{margin-bottom:18px;position:relative}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.6px}
+.form-input{width:100%;background:var(--card2);border:1.5px solid var(--border2);border-radius:var(--radius2);padding:13px 44px 13px 14px;font-size:15px;color:var(--text);outline:none;transition:all var(--transition)}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,0.15);background:var(--card)}
+.form-input::placeholder{color:var(--text3)}
+.input-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.input-icon.clickable{pointer-events:auto;cursor:pointer;transition:color var(--transition)}
+.input-icon.clickable:hover{color:var(--accent2)}
+.input-has-icon .form-input{padding-right:44px}
+.form-options{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.checkbox-wrap{display:flex;align-items:center;gap:8px;cursor:pointer}
+.checkbox-wrap input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.checkbox-label{font-size:13px;color:var(--text2)}
+.forgot-link{font-size:13px;color:var(--accent2);transition:color var(--transition)}
+.forgot-link:hover{color:var(--accent)}
+.btn-login{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;border-radius:var(--radius2);font-size:15px;font-weight:600;font-family:var(--font-body);transition:all var(--transition);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-login:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 32px var(--glow)}
+.btn-login:active:not(:disabled){transform:translateY(0)}
+.btn-login:disabled{opacity:0.7;cursor:not-allowed}
+.btn-login .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+.btn-login::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);opacity:0;transition:opacity var(--transition)}
+.btn-login:hover::after{opacity:1}
+.login-divider{display:flex;align-items:center;gap:12px;margin:24px 0;color:var(--text3);font-size:12px}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.social-hint{text-align:center;font-size:12px;color:var(--text3);margin-top:20px}
+.social-hint a{color:var(--accent2)}
+.input-error{font-size:11px;color:var(--red);margin-top:5px;display:flex;align-items:center;gap:4px;animation:fadeIn 0.2s ease}
+
+/* LEFT PANEL */
+.left-brand{text-align:center;margin-bottom:48px;z-index:2}
+.left-brand h1{font-family:var(--font-head);font-size:36px;font-weight:800;color:#fff;letter-spacing:-1px;margin-bottom:8px}
+.left-brand p{color:rgba(255,255,255,0.55);font-size:15px;max-width:320px;margin:0 auto;line-height:1.6}
+.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;z-index:2;width:100%;max-width:380px}
+.stat-card{padding:20px;border-radius:var(--radius);animation:fadeUp 0.6s ease both}
+.stat-card:nth-child(2){animation-delay:0.1s}
+.stat-card:nth-child(3){animation-delay:0.2s}
+.stat-card:nth-child(4){animation-delay:0.3s}
+.stat-card-label{font-size:11px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px}
+.stat-card-value{font-family:var(--font-head);font-size:26px;font-weight:700;color:#fff}
+.stat-card-change{font-size:11px;margin-top:4px;display:flex;align-items:center;gap:3px}
+.stat-card-change.pos{color:var(--green)}
+.stat-card-change.neg{color:var(--red)}
+.left-feature-list{display:flex;flex-direction:column;gap:10px;z-index:2;width:100%;max-width:380px;margin-top:32px}
+.feature-item{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.7);font-size:13px}
+.feature-dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);flex-shrink:0;box-shadow:0 0 8px var(--accent2)}
+
+/* SUCCESS STATE */
+.success-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;animation:fadeIn 0.3s ease}
+.success-icon{width:80px;height:80px;background:linear-gradient(135deg,var(--green),#05a066);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:bounceIn 0.5s ease}
+.success-text{font-family:var(--font-head);font-size:22px;font-weight:700;text-align:center;margin-bottom:8px}
+.success-sub{color:var(--text2);font-size:14px;text-align:center}
+
+/* === DASHBOARD === */
+.dash-root{display:flex;min-height:100vh;background:var(--bg)}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;height:100vh;width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;transition:all var(--transition);overflow:hidden}
+.sidebar.collapsed{width:var(--sidebar-w-col)}
+.sidebar-header{padding:20px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);min-height:64px;flex-shrink:0}
+.sidebar-logo{display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap}
+.sidebar-logo-mark{width:32px;height:32px;min-width:32px;background:linear-gradient(135deg,var(--accent),var(--cyan));border-radius:8px;display:flex;align-items:center;justify-content:center}
+.sidebar-logo-text{font-family:var(--font-head);font-size:17px;font-weight:800;letter-spacing:-0.3px;transition:all var(--transition);overflow:hidden}
+.sidebar.collapsed .sidebar-logo-text{width:0;opacity:0}
+.sidebar-toggle{width:28px;height:28px;min-width:28px;border-radius:6px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all var(--transition)}
+.sidebar-toggle:hover{background:var(--card);color:var(--text);border-color:var(--border2)}
+.sidebar.collapsed .sidebar-toggle{margin:0 auto}
+.sidebar-nav{flex:1;padding:12px 8px;overflow-y:auto;overflow-x:hidden}
+.nav-section{margin-bottom:20px}
+.nav-section-label{font-size:10px;text-transform:uppercase;letter-spacing:0.9px;color:var(--text3);padding:0 8px 8px;white-space:nowrap;overflow:hidden;transition:all var(--transition)}
+.sidebar.collapsed .nav-section-label{opacity:0;height:0;padding-bottom:0;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius3);color:var(--text2);font-size:13px;font-weight:500;transition:all var(--transition);cursor:pointer;white-space:nowrap;position:relative;overflow:hidden}
+.nav-item:hover{background:var(--card2);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,rgba(108,99,255,0.18),rgba(79,70,229,0.08));color:var(--accent2);border:1px solid rgba(108,99,255,0.2)}
+.nav-item.active .nav-icon{color:var(--accent2)}
+.nav-icon{width:18px;height:18px;min-width:18px;display:flex;align-items:center;justify-content:center}
+.nav-label{transition:all var(--transition);overflow:hidden}
+.sidebar.collapsed .nav-label{width:0;opacity:0}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;min-width:18px;text-align:center;transition:all var(--transition)}
+.sidebar.collapsed .nav-badge{display:none}
+.active-indicator{position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--accent2);border-radius:0 3px 3px 0}
+.sidebar-footer{padding:12px 8px;border-top:1px solid var(--border)}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--radius3);cursor:pointer;transition:all var(--transition)}
+.sidebar-user:hover{background:var(--card2)}
+.user-ava{width:32px;height:32px;min-width:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.user-info{overflow:hidden;transition:all var(--transition)}
+.sidebar.collapsed .user-info{width:0;opacity:0}
+.user-name{font-size:13px;font-weight:600;white-space:nowrap}
+.user-role{font-size:11px;color:var(--text3);white-space:nowrap}
+
+/* MOBILE OVERLAY */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:199}
+@media(max-width:767px){
+  .sidebar-overlay.show{display:block}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.mobile-open{transform:translateX(0)}
+}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;transition:margin-left var(--transition)}
+.main.sidebar-collapsed{margin-left:var(--sidebar-w-col)}
+@media(max-width:767px){.main{margin-left:0}}
+
+/* HEADER */
+.header{height:64px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px)}
+.header-menu-btn{display:none;width:36px;height:36px;border-radius:8px;background:var(--card2);border:1px solid var(--border);align-items:center;justify-content:center;color:var(--text2);flex-shrink:0}
+@media(max-width:767px){.header-menu-btn{display:flex}}
+.search-wrap{flex:1;max-width:400px;position:relative}
+.search-input{width:100%;background:var(--card2);border:1.5px solid var(--border);border-radius:var(--radius3);padding:8px 14px 8px 38px;font-size:13px;color:var(--text);outline:none;transition:all var(--transition)}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,0.12)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.search-results{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);padding:8px;z-index:200;box-shadow:0 16px 48px rgba(0,0,0,0.4);animation:slideDown 0.2s ease}
+.search-item{padding:8px 10px;border-radius:var(--radius3);display:flex;align-items:center;gap:10px;cursor:pointer;transition:background var(--transition)}
+.search-item:hover{background:var(--card2)}
+.search-item-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.search-item-text{font-size:13px;font-weight:500}
+.search-item-sub{font-size:11px;color:var(--text3)}
+.header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.icon-btn{width:36px;height:36px;border-radius:8px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all var(--transition);position:relative}
+.icon-btn:hover{background:var(--card);color:var(--text);border-color:var(--border2)}
+.notif-badge{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--bg2)}
+.header-avatar{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;cursor:pointer;border:2px solid transparent;transition:border-color var(--transition)}
+.header-avatar:hover{border-color:var(--accent2)}
+
+/* DROPDOWN */
+.dropdown{position:absolute;top:calc(100% + 8px);right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:8px;min-width:220px;z-index:300;box-shadow:0 16px 48px rgba(0,0,0,0.4);animation:slideDown 0.2s ease}
+.dropdown-header{padding:10px 10px 12px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.dropdown-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius3);cursor:pointer;font-size:13px;color:var(--text2);transition:all var(--transition)}
+.dropdown-item:hover{background:var(--card2);color:var(--text)}
+.dropdown-item.danger:hover{background:rgba(255,92,122,0.1);color:var(--red)}
+.dropdown-divider{height:1px;background:var(--border);margin:6px 0}
+.notif-item{display:flex;gap:10px;padding:10px;border-radius:var(--radius3);cursor:pointer;transition:background var(--transition)}
+.notif-item:hover{background:var(--card2)}
+.notif-item.unread{background:rgba(108,99,255,0.06)}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0}
+.notif-dot.read{background:var(--text3)}
+.notif-content{flex:1}
+.notif-title{font-size:13px;font-weight:500}
+.notif-time{font-size:11px;color:var(--text3);margin-top:2px}
+.notif-meta{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* CONTENT */
+.content{flex:1;padding:24px;overflow-y:auto}
+@media(max-width:640px){.content{padding:16px}}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:24px;animation:fadeUp 0.4s ease}
+.page-title{font-family:var(--font-head);font-size:24px;font-weight:800;letter-spacing:-0.5px}
+.page-sub{color:var(--text2);font-size:13px;margin-top:3px}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);margin-bottom:8px}
+.breadcrumb span{color:var(--text2)}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.kpi-grid{grid-template-columns:1fr}}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;cursor:pointer;transition:all var(--transition);animation:fadeUp 0.5s ease both}
+.kpi-card:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:0 12px 32px rgba(0,0,0,0.2)}
+.kpi-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.03),transparent);pointer-events:none}
+.kpi-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.kpi-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.kpi-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;display:flex;align-items:center;gap:3px}
+.kpi-badge.pos{background:rgba(16,217,138,0.12);color:var(--green)}
+.kpi-badge.neg{background:rgba(255,92,122,0.12);color:var(--red)}
+.kpi-value{font-family:var(--font-head);font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:4px;transition:all 0.3s}
+.kpi-label{font-size:12px;color:var(--text2);font-weight:500}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:6px}
+.kpi-glow{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;filter:blur(30px);opacity:0.3;transition:opacity var(--transition)}
+.kpi-card:hover .kpi-glow{opacity:0.6}
+
+/* CHARTS */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+@media(max-width:900px){.chart-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;animation:fadeUp 0.5s ease both}
+.chart-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.chart-title{font-family:var(--font-head);font-size:16px;font-weight:700}
+.chart-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.chart-actions{display:flex;gap:6px}
+.chart-tab{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;color:var(--text3);transition:all var(--transition);cursor:pointer}
+.chart-tab.active{background:var(--card2);color:var(--accent2);border:1px solid rgba(108,99,255,0.2)}
+.chart-tab:hover:not(.active){background:var(--card2);color:var(--text2)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px;animation:pulse 1.5s ease infinite}
+
+/* BOTTOM GRID */
+.bottom-grid{display:grid;grid-template-columns:1fr 360px;gap:16px;margin-bottom:24px}
+@media(max-width:1000px){.bottom-grid{grid-template-columns:1fr}}
+
+/* ACTIVITY */
+.activity-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.activity-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.activity-title{font-family:var(--font-head);font-size:16px;font-weight:700}
+.see-all{font-size:12px;color:var(--accent2);cursor:pointer;transition:color var(--transition)}
+.see-all:hover{color:var(--accent)}
+.activity-list{display:flex;flex-direction:column;gap:2px}
+.activity-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--radius3);cursor:pointer;transition:background var(--transition);animation:slideRight 0.4s ease both}
+.activity-item:hover{background:var(--card2)}
+.activity-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.activity-info{flex:1;min-width:0}
+.activity-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.activity-meta{font-size:11px;color:var(--text3);margin-top:1px}
+.activity-right{text-align:right;flex-shrink:0}
+.activity-amount{font-size:13px;font-weight:600}
+.activity-time{font-size:11px;color:var(--text3);margin-top:1px}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+.status-badge.success{background:rgba(16,217,138,0.12);color:var(--green)}
+.status-badge.pending{background:rgba(255,157,66,0.12);color:var(--orange)}
+.status-badge.info{background:rgba(0,212,255,0.12);color:var(--cyan)}
+.status-badge.error{background:rgba(255,92,122,0.12);color:var(--red)}
+
+/* QUICK ACTIONS */
+.quick-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.quick-title{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:14px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius2);cursor:pointer;transition:all var(--transition);text-align:center}
+.quick-btn:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.15)}
+.quick-btn-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.quick-btn-label{font-size:12px;font-weight:600;color:var(--text2)}
+
+/* TOP PRODUCTS */
+.products-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:24px}
+.product-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.product-row:last-child{border-bottom:none}
+.product-rank{width:24px;font-size:13px;font-weight:700;color:var(--text3);text-align:center}
+.product-name{flex:1;font-size:13px;font-weight:500}
+.product-bar-wrap{width:120px;height:4px;background:var(--border2);border-radius:99px;overflow:hidden}
+.product-bar{height:100%;border-radius:99px;animation:progressBar 1s ease both;animation-delay:0.3s}
+.product-value{width:80px;text-align:right;font-size:13px;font-weight:600}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn 0.2s ease}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,0.5);animation:scaleIn 0.25s ease}
+.modal-header{padding:24px 24px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.modal-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.modal-title{font-family:var(--font-head);font-size:20px;font-weight:800}
+.modal-sub{font-size:13px;color:var(--text2);margin-top:4px}
+.modal-close{width:32px;height:32px;border-radius:8px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all var(--transition);flex-shrink:0}
+.modal-close:hover{background:var(--card);color:var(--text)}
+.modal-body{padding:20px 24px}
+.modal-field{margin-bottom:16px}
+.modal-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:0.5px}
+.modal-input{width:100%;background:var(--card2);border:1.5px solid var(--border2);border-radius:var(--radius2);padding:10px 14px;font-size:14px;color:var(--text);outline:none;transition:border-color var(--transition)}
+.modal-input:focus{border-color:var(--accent)}
+.modal-input::placeholder{color:var(--text3)}
+.modal-select{width:100%;background:var(--card2);border:1.5px solid var(--border2);border-radius:var(--radius2);padding:10px 14px;font-size:14px;color:var(--text);outline:none;cursor:pointer}
+.modal-footer{padding:0 24px 24px;display:flex;gap:10px}
+.btn-cancel{flex:1;padding:11px;background:var(--card2);border:1px solid var(--border2);border-radius:var(--radius2);font-size:14px;font-weight:500;color:var(--text2);transition:all var(--transition)}
+.btn-cancel:hover{background:var(--card);color:var(--text)}
+.btn-submit{flex:2;padding:11px;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;border-radius:var(--radius2);font-size:14px;font-weight:600;transition:all var(--transition)}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 8px 24px var(--glow)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* BOTTOM NAV MOBILE */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:8px 0 env(safe-area-inset-bottom);z-index:150;backdrop-filter:blur(20px)}
+@media(max-width:767px){.bottom-nav{display:flex}}
+.bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;cursor:pointer;color:var(--text3);transition:color var(--transition)}
+.bottom-nav-item.active{color:var(--accent2)}
+.bottom-nav-label{font-size:9px;font-weight:600}
+@media(max-width:767px){.content{padding-bottom:80px}}
+
+/* TOOLTIP */
+.recharts-tooltip-wrapper{pointer-events:none}
+.custom-tooltip{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.custom-tooltip .label{color:var(--text3);margin-bottom:4px;font-size:11px}
+.custom-tooltip .value{font-family:var(--font-head);font-size:16px;font-weight:700}
+
+/* THEME TOGGLE */
+.theme-toggle{position:relative}
+.theme-slider{width:44px;height:24px;background:var(--card2);border:1px solid var(--border2);border-radius:99px;position:relative;cursor:pointer;transition:background var(--transition)}
+.theme-slider.on{background:linear-gradient(135deg,var(--accent),var(--accent3));border-color:transparent}
+.theme-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform var(--transition);display:flex;align-items:center;justify-content:center;font-size:9px}
+.theme-slider.on .theme-thumb{transform:translateX(20px)}
+
+/* MISC */
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(108,99,255,0.12);color:var(--accent2)}
+.skeleton{background:linear-gradient(90deg,var(--card2) 25%,var(--card) 50%,var(--card2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+.divider{height:1px;background:var(--border);margin:16px 0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+const {
+  LineChart, Line, AreaChart, Area, BarChart, Bar,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
+} = Recharts;
+
+// ===================== MOCK DATA =====================
+const MOCK_REVENUE = [
+  {month:'Jan',revenue:42000,target:38000,last:35000},
+  {month:'Feb',revenue:51000,target:42000,last:39000},
+  {month:'Mar',revenue:47000,target:45000,last:41000},
+  {month:'Apr',revenue:63000,target:50000,last:44000},
+  {month:'May',revenue:58000,target:55000,last:48000},
+  {month:'Jun',revenue:71000,target:60000,last:52000},
+  {month:'Jul',revenue:68000,target:65000,last:56000},
+  {month:'Aug',revenue:82000,target:70000,last:61000},
+  {month:'Sep',revenue:76000,target:72000,last:65000},
+  {month:'Oct',revenue:89000,target:78000,last:70000},
+  {month:'Nov',revenue:95000,target:85000,last:76000},
+  {month:'Dec',revenue:112000,target:95000,last:82000},
+];
+const MOCK_SALES = [
+  {day:'Mon',online:4200,offline:2800,returns:320},
+  {day:'Tue',online:5100,offline:3200,returns:280},
+  {day:'Wed',online:4800,offline:2900,returns:350},
+  {day:'Thu',online:6200,offline:3800,returns:290},
+  {day:'Fri',online:7100,offline:4200,returns:410},
+  {day:'Sat',online:8400,offline:5100,returns:380},
+  {day:'Sun',online:6800,offline:3900,returns:300},
+];
+const MOCK_ACTIVITIES = [
+  {id:1,type:'order',icon:'ShoppingCart',color:'#6c63ff',bg:'rgba(108,99,255,0.12)',title:'New Order #ORD-8821',meta:'John Smith — Enterprise Plan',amount:'+$4,250',time:'2m ago',status:'success'},
+  {id:2,type:'customer',icon:'UserPlus',color:'#10d98a',bg:'rgba(16,217,138,0.12)',title:'New Customer Registered',meta:'Sarah Chen — Starter Plan',amount:'New',time:'8m ago',status:'info'},
+  {id:3,type:'payment',icon:'DollarSign',color:'#00d4ff',bg:'rgba(0,212,255,0.12)',title:'Payment Received',meta:'Acme Corp — Invoice #4432',amount:'+$12,800',time:'15m ago',status:'success'},
+  {id:4,type:'inventory',icon:'Package',color:'#ff9d42',bg:'rgba(255,157,66,0.12)',title:'Inventory Alert',meta:'SKU-229 — Stock Low: 12 units',amount:'⚠ Low',time:'32m ago',status:'pending'},
+  {id:5,type:'order',icon:'ShoppingCart',color:'#6c63ff',bg:'rgba(108,99,255,0.12)',title:'Order Shipped #ORD-8820',meta:'Tech Solutions Inc.',amount:'$8,100',time:'1h ago',status:'success'},
+  {id:6,type:'payment',icon:'CreditCard',color:'#ff5c7a',bg:'rgba(255,92,122,0.12)',title:'Payment Failed',meta:'GlobalTech — Invoice #4431',amount:'-$3,200',time:'2h ago',status:'error'},
+];
+const PRODUCTS = [
+  {name:'Enterprise Suite',value:'$42,000',pct:85,color:'#6c63ff'},
+  {name:'Pro Analytics',value:'$28,500',pct:62,color:'#10d98a'},
+  {name:'Cloud Hosting',value:'$21,200',pct:48,color:'#00d4ff'},
+  {name:'API Platform',value:'$16,800',pct:38,color:'#ff9d42'},
+  {name:'Security Module',value:'$11,400',pct:26,color:'#ff5c7a'},
+];
+const SEARCH_RESULTS = [
+  {icon:'LayoutDashboard',bg:'rgba(108,99,255,0.1)',color:'#6c63ff',text:'Dashboard Overview',sub:'Main dashboard'},
+  {icon:'ShoppingCart',bg:'rgba(16,217,138,0.1)',color:'#10d98a',text:'Order #ORD-8821',sub:'Recent orders'},
+  {icon:'Users',bg:'rgba(0,212,255,0.1)',color:'#00d4ff',text:'Customers',sub:'Customer management'},
+  {icon:'Package',bg:'rgba(255,157,66,0.1)',color:'#ff9d42',text:'Inventory',sub:'Stock management'},
+  {icon:'FileText',bg:'rgba(255,92,122,0.1)',color:'#ff5c7a',text:'Reports',sub:'Analytics & reports'},
+];
+const NOTIFS = [
+  {id:1,title:'System update completed',meta:'ERP v4.2.1 deployed successfully',time:'5 min ago',unread:true},
+  {id:2,title:'New order received',meta:'Order #ORD-8821 from John Smith',time:'12 min ago',unread:true},
+  {id:3,title:'Low stock alert',meta:'SKU-229 is below threshold',time:'1 hour ago',unread:true},
+  {id:4,title:'Report generated',meta:'Q4 financial report is ready',time:'3 hours ago',unread:false},
+  {id:5,title:'Invoice paid',meta:'Invoice #4430 marked as paid',time:'Yesterday',unread:false},
+];
+const NAV_ITEMS = [
+  {id:'dashboard',label:'Dashboard',icon:'LayoutDashboard',badge:null},
+  {id:'inventory',label:'Inventory',icon:'Package',badge:'12'},
+  {id:'sales',label:'Sales',icon:'TrendingUp',badge:null},
+  {id:'finance',label:'Finance',icon:'DollarSign',badge:'3'},
+  {id:'reports',label:'Reports',icon:'BarChart2',badge:null},
+  {id:'settings',label:'Settings',icon:'Settings',badge:null},
+];
+
+// ===================== HELPERS =====================
+function fmt(n){return n>=1e6?`$${(n/1e6).toFixed(1)}M`:n>=1e3?`$${(n/1e3).toFixed(1)}K`:`$${n}`}
+function useCountUp(target,duration=1200){
+  const [val,setVal]=useState(0);
+  useEffect(()=>{
+    let start=0,step=target/60,raf;
+    const tick=()=>{start=Math.min(start+step,target);setVal(Math.floor(start));if(start<target)raf=requestAnimationFrame(tick)};
+    const t=setTimeout(()=>{raf=requestAnimationFrame(tick)},300);
+    return()=>{clearTimeout(t);cancelAnimationFrame(raf)};
+  },[target]);
+  return val;
+}
+function Icon({name,size=16,color,className='',strokeWidth=2}){
+  const el=useRef(null);
+  useEffect(()=>{
+    if(el.current&&window.lucide){
+      el.current.innerHTML='';
+      const icon=window.lucide.createElement(name);
+      if(icon){icon.setAttribute('width',size);icon.setAttribute('height',size);if(color)icon.setAttribute('stroke',color);icon.setAttribute('stroke-width',strokeWidth);el.current.appendChild(icon)}
+    }
+  },[name,size,color,strokeWidth]);
+  return React.createElement('span',{ref:el,className,style:{display:'inline-flex',alignItems:'center',justifyContent:'center',color:color||'currentColor'}});
+}
+
+// ===================== PARTICLES =====================
+function Particles(){
+  const particles=Array.from({length:18},(_,i)=>({
+    id:i,x:Math.random()*100,size:Math.random()*4+2,
+    dur:Math.random()*15+10,delay:Math.random()*10,
+    color:['#6c63ff','#00d4ff','#10d98a','#ff9d42'][Math.floor(Math.random()*4)]
+  }));
+  return React.createElement('div',{className:'particles'},
+    particles.map(p=>React.createElement('div',{
+      key:p.id,className:'particle',
+      style:{left:`${p.x}%`,width:p.size,height:p.size,background:p.color,
+             animationDuration:`${p.dur}s`,animationDelay:`${p.delay}s`}
+    }))
+  );
+}
+
+// ===================== LOGIN PAGE =====================
+function LoginPage({onLogin}){
+  const [email,setEmail]=useState('');
+  const [pw,setPw]=useState('');
+  const [showPw,setShowPw]=useState(false);
+  const [remember,setRemember]=useState(false);
+  const [loading,setLoading]=useState(false);
+  const [success,setSuccess]=useState(false);
+  const [errors,setErrors]=useState({});
+
+  const validate=()=>{
+    const e={};
+    if(!email)e.email='Email is required';
+    else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))e.email='Invalid email address';
+    if(!pw)e.pw='Password is required';
+    else if(pw.length<6)e.pw='Password must be at least 6 characters';
+    return e;
+  };
+  const handleLogin=()=>{
+    const e=validate();
+    if(Object.keys(e).length){setErrors(e);return}
+    setErrors({});setLoading(true);
+    setTimeout(()=>{setLoading(false);setSuccess(true);setTimeout(onLogin,1200)},2000);
+  };
+
+  if(success)return React.createElement('div',{className:'success-overlay'},
+    React.createElement('div',{style:{textAlign:'center',animation:'bounceIn 0.5s ease'}},
+      React.createElement('div',{className:'success-icon'},React.createElement(Icon,{name:'Check',size:36,color:'#fff',strokeWidth:3})),
+      React.createElement('div',{className:'success-text'},'Authentication Successful'),
+      React.createElement('div',{className:'success-sub'},'Loading your workspace…')
+    )
+  );
+
+  return React.createElement('div',{className:'login-root'},
+    // LEFT PANEL
+    React.createElement('div',{className:'login-left'},
+      React.createElement(Particles),
+      React.createElement('div',{className:'orb',style:{width:400,height:400,top:-100,left:-100,background:'radial-gradient(circle,rgba(108,99,255,0.3),transparent)'}}),
+      React.createElement('div',{className:'orb',style:{width:300,height:300,bottom:-50,right:-50,background:'radial-gradient(circle,rgba(0,212,255,0.2),transparent)',animationDelay:'3s'}}),
+      React.createElement('div',{className:'left-brand fade-up'},
+        React.createElement('h1',null,'NexusERP'),
+        React.createElement('p',null,'Complete enterprise resource planning for modern businesses. Real-time insights, seamless workflows.')
+      ),
+      React.createElement('div',{className:'stat-cards'},
+        [{label:'Monthly Revenue',val:'$1.2M',chg:'+18.4%',pos:true},
+         {label:'Active Orders',val:'3,847',chg:'+12.1%',pos:true},
+         {label:'Customers',val:'24,591',chg:'+8.7%',pos:true},
+         {label:'Products',val:'12,438',chg:'-2.1%',pos:false}].map((s,i)=>
+          React.createElement('div',{key:i,className:'stat-card glass',style:{animationDelay:`${i*0.1}s`}},
+            React.createElement('div',{className:'stat-card-label'},s.label),
+            React.createElement('div',{className:'stat-card-value'},s.val),
+            React.createElement('div',{className:`stat-card-change ${s.pos?'pos':'neg'}`},
+              React.createElement(Icon,{name:s.pos?'TrendingUp':'TrendingDown',size:12}),s.chg,' this month'
+            )
+          )
+        )
+      ),
+      React.createElement('div',{className:'left-feature-list'},
+        ['Real-time inventory & order tracking','Multi-currency financial reporting','AI-powered demand forecasting','Enterprise-grade security & compliance'].map((f,i)=>
+          React.createElement('div',{key:i,className:'feature-item',style:{animationDelay:`${0.4+i*0.1}s`,...{animation:'slideRight 0.5s ease both'}}},
+            React.createElement('div',{className:'feature-dot'}),f
+          )
+        )
+      )
+    ),
+    // RIGHT PANEL
+    React.createElement('div',{className:'login-right'},
+      React.createElement('div',{className:'login-card'},
+        React.createElement('div',{className:'login-logo'},
+          React.createElement('div',{className:'logo-mark'},React.createElement(Icon,{name:'Zap',size:22,color:'#fff',strokeWidth:2.5})),
+          React.createElement('div',{className:'logo-text'},'Nexus',React.createElement('span',null,'ERP'))
+        ),
+        React.createElement('h1',{className:'login-title'},'Welcome back'),
+        React.createElement('p',{className:'login-subtitle'},'Sign in to your enterprise workspace and pick up right where you left off.'),
+        // EMAIL
+        React.createElement('div',{className:'form-group input-has-icon'},
+          React.createElement('label',{className:'form-label'},'Email Address'),
+          React.createElement('input',{className:'form-input',type:'email',placeholder:'you@company.com',value:email,onChange:e=>setEmail(e.target.value),onKeyDown:e=>e.key==='Enter'&&handleLogin()}),
+          React.createElement('span',{className:'input-icon'},React.createElement(Icon,{name:'Mail',size:16})),
+          errors.email&&React.createElement('div',{className:'input-error'},React.createElement(Icon,{name:'AlertCircle',size:12,color:'#ff5c7a'}),errors.email)
+        ),
+        // PASSWORD
+        React.createElement('div',{className:'form-group input-has-icon'},
+          React.createElement('label',{className:'form-label'},'Password'),
+          React.createElement('input',{className:'form-input',type:showPw?'text':'password',placeholder:'••••••••',value:pw,onChange:e=>setPw(e.target.value),onKeyDown:e=>e.key==='Enter'&&handleLogin()}),
+          React.createElement('span',{className:'input-icon clickable',onClick:()=>setShowPw(!showPw)},React.createElement(Icon,{name:showPw?'EyeOff':'Eye',size:16})),
+          errors.pw&&React.createElement('div',{className:'input-error'},React.createElement(Icon,{name:'AlertCircle',size:12,color:'#ff5c7a'}),errors.pw)
+        ),
+        // OPTIONS
+        React.createElement('div',{className:'form-options'},
+          React.createElement('label',{className:'checkbox-wrap'},
+            React.createElement('input',{type:'checkbox',checked:remember,onChange:e=>setRemember(e.target.checked)}),
+            React.createElement('span',{className:'checkbox-label'},'Remember me')
+          ),
+          React.createElement('a',{className:'forgot-link',href:'#'},'Forgot password?')
+        ),
+        // BUTTON
+        React.createElement('button',{className:'btn-login',onClick:handleLogin,disabled:loading},
+          loading?[React.createElement('div',{key:'s',className:'spinner'}),React.createElement('span',{key:'t'},'Authenticating…')]
+                 :[React.createElement(Icon,{key:'i',name:'LogIn',size:16,color:'#fff'}),React.createElement('span',{key:'t'},'Sign in to workspace')]
+        ),
+        React.createElement('div',{className:'login-divider'},'or continue with demo'),
+        React.createElement('button',{
+          className:'btn-login',
+          style:{background:'var(--card2)',color:'var(--text)',border:'1.5px solid var(--border2)',marginTop:0},
+          onClick:()=>{setEmail('demo@nexuserp.com');setPw('demo123');setTimeout(handleLogin,100)}
+        },
+          React.createElement(Icon,{name:'Play',size:16,color:'var(--accent2)'}),
+          React.createElement('span',null,'Try demo account')
+        ),
+        React.createElement('p',{className:'social-hint',style:{marginTop:24}},'Protected by enterprise-grade encryption. ',React.createElement('a',{href:'#'},'Privacy Policy'))
+      )
+    )
+  );
+}
+
+// ===================== CUSTOM TOOLTIP =====================
+function CustomTooltip({active,payload,label,prefix='$'}){
+  if(!active||!payload?.length)return null;
+  return React.createElement('div',{className:'custom-tooltip'},
+    React.createElement('div',{className:'label'},label),
+    payload.map((p,i)=>React.createElement('div',{key:i,style:{color:p.color,fontFamily:'var(--font-head)',fontSize:15,fontWeight:700}},
+      `${p.name}: ${prefix}${Number(p.value).toLocaleString()}`
+    ))
+  );
+}
+
+// ===================== MODAL =====================
+function Modal({modal,onClose}){
+  const [form,setForm]=useState({});
+  const [submitted,setSubmitted]=useState(false);
+  if(!modal)return null;
+  const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+  const submit=()=>{setSubmitted(true);setTimeout(()=>{setSubmitted(false);onClose()},1200)};
+
+  const configs={
+    product:{title:'Add New Product',icon:'Package',color:'#ff9d42',fields:[
+      {k:'name',label:'Product Name',ph:'Enterprise Software Suite',type:'text'},
+      {k:'sku',label:'SKU Code',ph:'SKU-001',type:'text',half:true},
+      {k:'price',label:'Unit Price',ph:'0.00',type:'number',half:true},
+      {k:'stock',label:'Initial Stock',ph:'0',type:'number',half:true},
+      {k:'category',label:'Category',ph:'',type:'select',opts:['Software','Hardware','Services','Subscriptions'],half:true},
+    ]},
+    invoice:{title:'Create Invoice',icon:'FileText',color:'#6c63ff',fields:[
+      {k:'client',label:'Client Name',ph:'Acme Corporation',type:'text'},
+      {k:'email',label:'Client Email',ph:'billing@acme.com',type:'email'},
+      {k:'amount',label:'Amount',ph:'0.00',type:'number',half:true},
+      {k:'due',label:'Due Date',ph:'',type:'date',half:true},
+      {k:'desc',label:'Description',ph:'Professional services for Q4',type:'textarea'},
+    ]},
+    customer:{title:'Add Customer',icon:'UserPlus',color:'#10d98a',fields:[
+      {k:'name',label:'Full Name',ph:'John Smith',type:'text',half:true},
+      {k:'company',label:'Company',ph:'Acme Corp',type:'text',half:true},
+      {k:'email',label:'Email Address',ph:'john@acme.com',type:'email'},
+      {k:'phone',label:'Phone',ph:'+1 555 000 000',type:'text',half:true},
+      {k:'plan',label:'Plan',ph:'',type:'select',opts:['Starter','Professional','Enterprise'],half:true},
+    ]},
+    report:{title:'Generate Report',icon:'BarChart2',color:'#00d4ff',fields:[
+      {k:'type',label:'Report Type',ph:'',type:'select',opts:['Revenue Summary','Sales Analysis','Inventory Report','Customer Report','Financial Statement']},
+      {k:'from',label:'From Date',ph:'',type:'date',half:true},
+      {k:'to',label:'To Date',ph:'',type:'date',half:true},
+      {k:'format',label:'Format',ph:'',type:'select',opts:['PDF','Excel','CSV','PowerPoint']},
+    ]},
+  };
+  const cfg=configs[modal]||configs.product;
+
+  return React.createElement('div',{className:'modal-overlay',onClick:e=>e.target===e.currentTarget&&onClose()},
+    React.createElement('div',{className:'modal'},
+      React.createElement('div',{className:'modal-header'},
+        React.createElement('div',null,
+          React.createElement('div',{className:'modal-icon',style:{background:`rgba(${cfg.color==='#6c63ff'?'108,99,255':'#10d98a'===cfg.color?'16,217,138':'#00d4ff'===cfg.color?'0,212,255':'255,157,66'},0.12)`}},
+            React.createElement(Icon,{name:cfg.icon,size:22,color:cfg.color})
+          ),
+          React.createElement('h2',{className:'modal-title'},submitted?'Done! ✓':cfg.title),
+          React.createElement('p',{className:'modal-sub'},submitted?'Your changes have been saved successfully.':'Fill in the details below to continue.')
+        ),
+        React.createElement('button',{className:'modal-close',onClick:onClose},React.createElement(Icon,{name:'X',size:14}))
+      ),
+      !submitted&&React.createElement('div',{className:'modal-body'},
+        React.createElement('div',null,
+          (() => {
+            const rows = [];
+            const fields = cfg.fields;
+            let i = 0;
+            while (i < fields.length) {
+              const f = fields[i];
+              if (f.half && i + 1 < fields.length && fields[i+1].half) {
+                const f2 = fields[i+1];
+                rows.push(React.createElement('div', {key: f.k, className: 'field-row'},
+                  renderField(f, form, set),
+                  renderField(f2, form, set)
+                ));
+                i += 2;
+              } else {
+                rows.push(renderField(f, form, set));
+                i++;
+              }
+            }
+            return rows;
+          })()
+        )
+      ),
+      !submitted&&React.createElement('div',{className:'modal-footer'},
+        React.createElement('button',{className:'btn-cancel',onClick:onClose},'Cancel'),
+        React.createElement('button',{className:'btn-submit',onClick:submit},
+          React.createElement(Icon,{name:'Check',size:14,color:'#fff'}),' Save changes'
+        )
+      )
+    )
+  );
+}
+function renderField(f,form,set){
+  if(f.type==='textarea')return React.createElement('div',{key:f.k,className:'modal-field'},
+    React.createElement('label',{className:'modal-label'},f.label),
+    React.createElement('textarea',{className:'modal-input',rows:3,placeholder:f.ph,value:form[f.k]||'',onChange:e=>set(f.k,e.target.value),style:{resize:'vertical'}})
+  );
+  if(f.type==='select')return React.createElement('div',{key:f.k,className:'modal-field'},
+    React.createElement('label',{className:'modal-label'},f.label),
+    React.createElement('select',{className:'modal-select',value:form[f.k]||'',onChange:e=>set(f.k,e.target.value)},
+      React.createElement('option',{value:''},'Select…'),
+      f.opts.map(o=>React.createElement('option',{key:o,value:o},o))
+    )
+  );
+  return React.createElement('div',{key:f.k,className:'modal-field'},
+    React.createElement('label',{className:'modal-label'},f.label),
+    React.createElement('input',{className:'modal-input',type:f.type,placeholder:f.ph,value:form[f.k]||'',onChange:e=>set(f.k,e.target.value)})
+  );
+}
+
+// ===================== DASHBOARD =====================
+function Dashboard(){
+  const [dark,setDark]=useState(true);
+  const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
+  const [mobileOpen,setMobileOpen]=useState(false);
+  const [activeNav,setActiveNav]=useState('dashboard');
+  const [search,setSearch]=useState('');
+  const [showSearch,setShowSearch]=useState(false);
+  const [showNotifs,setShowNotifs]=useState(false);
+  const [showProfile,setShowProfile]=useState(false);
+  const [modal,setModal]=useState(null);
+  const [chartTab,setChartTab]=useState('6m');
+  const [chartTab2,setChartTab2]=useState('week');
+  const [liveData,setLiveData]=useState(MOCK_REVENUE);
+  const searchRef=useRef(null);
+  const notifRef=useRef(null);
+  const profileRef=useRef(null);
+
+  // Theme
+  useEffect(()=>{
+    document.body.className=dark?'':'light';
+    try{localStorage.setItem('erp-theme',dark?'dark':'light')}catch(e){}
+  },[dark]);
+  useEffect(()=>{
+    try{const t=localStorage.getItem('erp-theme');if(t)setDark(t==='dark')}catch(e){}
+  },[]);
+
+  // Live data updates
+  useEffect(()=>{
+    const id=setInterval(()=>{
+      setLiveData(prev=>prev.map(d=>({...d,revenue:d.revenue+(Math.random()-0.45)*2000})));
+    },3500);
+    return()=>clearInterval(id);
+  },[]);
+
+  // Close dropdowns on outside click
+  useEffect(()=>{
+    const fn=e=>{
+      if(notifRef.current&&!notifRef.current.contains(e.target))setShowNotifs(false);
+      if(profileRef.current&&!profileRef.current.contains(e.target))setShowProfile(false);
+      if(searchRef.current&&!searchRef.current.contains(e.target))setShowSearch(false);
+    };
+    document.addEventListener('mousedown',fn);
+    return()=>document.removeEventListener('mousedown',fn);
+  },[]);
+
+  const rev=useCountUp(1284920);
+  const orders=useCountUp(3847);
+  const products=useCountUp(12438);
+  const customers=useCountUp(24591);
+
+  const kpiCards=[
+    {label:'Total Revenue',value:`$${(rev/1000).toFixed(0)}K`,raw:rev,icon:'DollarSign',iconColor:'#6c63ff',iconBg:'rgba(108,99,255,0.12)',glow:'#6c63ff',badge:'+18.4%',pos:true,sub:'vs last month'},
+    {label:'Total Orders',value:orders.toLocaleString(),icon:'ShoppingCart',iconColor:'#10d98a',iconBg:'rgba(16,217,138,0.12)',glow:'#10d98a',badge:'+12.1%',pos:true,sub:'This month'},
+    {label:'Products',value:products.toLocaleString(),icon:'Package',iconColor:'#ff9d42',iconBg:'rgba(255,157,66,0.12)',glow:'#ff9d42',badge:'+5.2%',pos:true,sub:'In catalog'},
+    {label:'Customers',value:customers.toLocaleString(),icon:'Users',iconColor:'#00d4ff',iconBg:'rgba(0,212,255,0.12)',glow:'#00d4ff',badge:'+8.7%',pos:true,sub:'Active accounts'},
+  ];
+
+  const revenueSlice=chartTab==='3m'?liveData.slice(-3):chartTab==='6m'?liveData.slice(-6):chartTab==='ytd'?liveData.slice(-9):liveData;
+
+  return React.createElement('div',{className:'dash-root'},
+    // SIDEBAR
+    React.createElement('aside',{className:`sidebar${sidebarCollapsed?' collapsed':''}${mobileOpen?' mobile-open':''}`},
+      React.createElement('div',{className:'sidebar-header'},
+        React.createElement('div',{className:'sidebar-logo'},
+          React.createElement('div',{className:'sidebar-logo-mark'},React.createElement(Icon,{name:'Zap',size:16,color:'#fff',strokeWidth:2.5})),
+          React.createElement('div',{className:'sidebar-logo-text'},'NexusERP')
+        ),
+        React.createElement('button',{className:'sidebar-toggle',onClick:()=>{setSidebarCollapsed(!sidebarCollapsed);setMobileOpen(false)}},
+          React.createElement(Icon,{name:sidebarCollapsed?'ChevronsRight':'ChevronsLeft',size:14})
+        )
+      ),
+      React.createElement('nav',{className:'sidebar-nav'},
+        React.createElement('div',{className:'nav-section'},
+          React.createElement('div',{className:'nav-section-label'},'Main Menu'),
+          NAV_ITEMS.slice(0,4).map(item=>React.createElement('div',{
+            key:item.id,className:`nav-item${activeNav===item.id?' active':''}`,
+            onClick:()=>{setActiveNav(item.id);setMobileOpen(false)},
+            title:sidebarCollapsed?item.label:''
+          },
+            activeNav===item.id&&React.createElement('div',{className:'active-indicator'}),
+            React.createElement('span',{className:'nav-icon'},React.createElement(Icon,{name:item.icon,size:17})),
+            React.createElement('span',{className:'nav-label'},item.label),
+            item.badge&&React.createElement('span',{className:'nav-badge'},item.badge)
+          ))
+        ),
+        React.createElement('div',{className:'nav-section'},
+          React.createElement('div',{className:'nav-section-label'},'Analytics'),
+          NAV_ITEMS.slice(4).map(item=>React.createElement('div',{
+            key:item.id,className:`nav-item${activeNav===item.id?' active':''}`,
+            onClick:()=>{setActiveNav(item.id);setMobileOpen(false)},
+            title:sidebarCollapsed?item.label:''
+          },
+            activeNav===item.id&&React.createElement('div',{className:'active-indicator'}),
+            React.createElement('span',{className:'nav-icon'},React.createElement(Icon,{name:item.icon,size:17})),
+            React.createElement('span',{className:'nav-label'},item.label),
+            item.badge&&React.createElement('span',{className:'nav-badge'},item.badge)
+          ))
+        )
+      ),
+      React.createElement('div',{className:'sidebar-footer'},
+        React.createElement('div',{className:'sidebar-user'},
+          React.createElement('div',{className:'user-ava'},'AK'),
+          React.createElement('div',{className:'user-info'},
+            React.createElement('div',{className:'user-name'},'Alex Kim'),
+            React.createElement('div',{className:'user-role'},'System Admin')
+          )
+        )
+      )
+    ),
+    // OVERLAY
+    React.createElement('div',{className:`sidebar-overlay${mobileOpen?' show':''}`,onClick:()=>setMobileOpen(false)}),
+    // MAIN
+    React.createElement('main',{className:`main${sidebarCollapsed?' sidebar-collapsed':''}`},
+      // HEADER
+      React.createElement('header',{className:'header'},
+        React.createElement('button',{className:'header-menu-btn',onClick:()=>setMobileOpen(!mobileOpen)},
+          React.createElement(Icon,{name:'Menu',size:18})
+        ),
+        React.createElement('div',{className:'search-wrap',ref:searchRef},
+          React.createElement('span',{className:'search-icon'},React.createElement(Icon,{name:'Search',size:15})),
+          React.createElement('input',{
+            className:'search-input',placeholder:'Search orders, products, customers…',
+            value:search,onChange:e=>setSearch(e.target.value),
+            onFocus:()=>setShowSearch(true)
+          }),
+          showSearch&&React.createElement('div',{className:'search-results'},
+            SEARCH_RESULTS.filter(r=>!search||r.text.toLowerCase().includes(search.toLowerCase())).map((r,i)=>
+              React.createElement('div',{key:i,className:'search-item',onClick:()=>setShowSearch(false)},
+                React.createElement('div',{className:'search-item-icon',style:{background:r.bg}},React.createElement(Icon,{name:r.icon,size:15,color:r.color})),
+                React.createElement('div',null,
+                  React.createElement('div',{className:'search-item-text'},r.text),
+                  React.createElement('div',{className:'search-item-sub'},r.sub)
+                )
+              )
+            )
+          )
+        ),
+        React.createElement('div',{className:'header-actions'},
+          // THEME
+          React.createElement('div',{className:'theme-toggle',title:'Toggle theme'},
+            React.createElement('div',{className:`theme-slider${dark?' on':''}`,onClick:()=>setDark(!dark)},
+              React.createElement('div',{className:'theme-thumb'},dark?'🌙':'☀️')
+            )
+          ),
+          // NOTIFICATIONS
+          React.createElement('div',{style:{position:'relative'},ref:notifRef},
+            React.createElement('button',{className:'icon-btn',onClick:()=>{setShowNotifs(!showNotifs);setShowProfile(false)}},
+              React.createElement(Icon,{name:'Bell',size:16}),
+              React.createElement('span',{className:'notif-badge'})
+            ),
+            showNotifs&&React.createElement('div',{className:'dropdown',style:{width:320}},
+              React.createElement('div',{className:'dropdown-header'},
+                React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between'}},
+                  React.createElement('div',{style:{fontFamily:'var(--font-head)',fontWeight:700,fontSize:15}},'Notifications'),
+                  React.createElement('span',{className:'tag'},'3 new')
+                )
+              ),
+              NOTIFS.map(n=>React.createElement('div',{key:n.id,className:`notif-item${n.unread?' unread':''}`},
+                React.createElement('div',{className:`notif-dot${n.unread?'':' read'}`}),
+                React.createElement('div',{className:'notif-content'},
+                  React.createElement('div',{className:'notif-title'},n.title),
+                  React.createElement('div',{className:'notif-meta'},n.meta),
+                  React.createElement('div',{className:'notif-time'},n.time)
+                )
+              )),
+              React.createElement('div',{style:{paddingTop:8,borderTop:'1px solid var(--border)',marginTop:6}},
+                React.createElement('div',{className:'dropdown-item',style:{justifyContent:'center',color:'var(--accent2)'}},
+                  React.createElement(Icon,{name:'Eye',size:13,color:'var(--accent2)'}),
+                  React.createElement('span',null,'View all notifications')
+                )
+              )
+            )
+          ),
+          // PROFILE
+          React.createElement('div',{style:{position:'relative'},ref:profileRef},
+            React.createElement('div',{className:'header-avatar',onClick:()=>{setShowProfile(!showProfile);setShowNotifs(false)}},'AK'),
+            showProfile&&React.createElement('div',{className:'dropdown'},
+              React.createElement('div',{className:'dropdown-header'},
+                React.createElement('div',{style:{display:'flex',alignItems:'center',gap:10}},
+                  React.createElement('div',{className:'header-avatar',style:{cursor:'default'}},'AK'),
+                  React.createElement('div',null,
+                    React.createElement('div',{style:{fontWeight:600,fontSize:14}},'Alex Kim'),
+                    React.createElement('div',{style:{fontSize:11,color:'var(--text3)'}},'alex@nexuserp.com')
+                  )
+                )
+              ),
+              ['Profile Settings','Account Billing','Team Members','API Keys'].map(item=>
+                React.createElement('div',{key:item,className:'dropdown-item'},
+                  React.createElement(Icon,{name:item==='Profile Settings'?'User':item==='Account Billing'?'CreditCard':item==='Team Members'?'Users':'Key',size:13}),
+                  React.createElement('span',null,item)
+                )
+              ),
+              React.createElement('div',{className:'dropdown-divider'}),
+              React.createElement('div',{className:'dropdown-item danger'},
+                React.createElement(Icon,{name:'LogOut',size:13,color:'var(--red)'}),
+                React.createElement('span',null,'Sign out')
+              )
+            )
+          )
+        )
+      ),
+      // CONTENT
+      React.createElement('div',{className:'content'},
+        React.createElement('div',{className:'page-header'},
+          React.createElement('div',{className:'breadcrumb'},
+            'Home ',React.createElement(Icon,{name:'ChevronRight',size:12}),' ',React.createElement('span',null,NAV_ITEMS.find(n=>n.id===activeNav)?.label||'Dashboard')
+          ),
+          React.createElement('h1',{className:'page-title'},'Dashboard Overview'),
+          React.createElement('p',{className:'page-sub'},React.createElement('span',{className:'live-dot'}),`Live data — Last updated just now`)
+        ),
+        // KPI
+        React.createElement('div',{className:'kpi-grid'},
+          kpiCards.map((k,i)=>React.createElement('div',{key:i,className:'kpi-card',style:{animationDelay:`${i*0.08}s`}},
+            React.createElement('div',{className:'kpi-glow',style:{background:k.glow}}),
+            React.createElement('div',{className:'kpi-card-top'},
+              React.createElement('div',{className:'kpi-icon',style:{background:k.iconBg}},
+                React.createElement(Icon,{name:k.icon,size:20,color:k.iconColor})
+              ),
+              React.createElement('span',{className:`kpi-badge ${k.pos?'pos':'neg'}`},
+                React.createElement(Icon,{name:k.pos?'TrendingUp':'TrendingDown',size:11}),k.badge
+              )
+            ),
+            React.createElement('div',{className:'kpi-value'},k.value),
+            React.createElement('div',{className:'kpi-label'},k.label),
+            React.createElement('div',{className:'kpi-sub'},k.sub)
+          ))
+        ),
+        // CHARTS
+        React.createElement('div',{className:'chart-grid'},
+          // Revenue
+          React.createElement('div',{className:'chart-card',style:{animationDelay:'0.2s'}},
+            React.createElement('div',{className:'chart-card-header'},
+              React.createElement('div',null,
+                React.createElement('div',{className:'chart-title'},'Revenue Trend'),
+                React.createElement('div',{className:'chart-sub'},React.createElement('span',{className:'live-dot'}),'Live — Updates every 3.5s')
+              ),
+              React.createElement('div',{className:'chart-actions'},
+                ['3m','6m','ytd','all'].map(t=>React.createElement('div',{key:t,className:`chart-tab${chartTab===t?' active':''}`,onClick:()=>setChartTab(t)},t.toUpperCase()))
+              )
+            ),
+            React.createElement(ResponsiveContainer,{width:'100%',height:220},
+              React.createElement(AreaChart,{data:revenueSlice,margin:{top:5,right:5,left:-10,bottom:5}},
+                React.createElement('defs',null,
+                  React.createElement('linearGradient',{id:'revGrad',x1:'0',y1:'0',x2:'0',y2:'1'},
+                    React.createElement('stop',{offset:'5%',stopColor:'#6c63ff',stopOpacity:0.3}),
+                    React.createElement('stop',{offset:'95%',stopColor:'#6c63ff',stopOpacity:0})
+                  )
+                ),
+                React.createElement(CartesianGrid,{strokeDasharray:'3 3',stroke:'rgba(255,255,255,0.05)',vertical:false}),
+                React.createElement(XAxis,{dataKey:'month',tick:{fill:'var(--text3)',fontSize:11},axisLine:false,tickLine:false}),
+                React.createElement(YAxis,{tick:{fill:'var(--text3)',fontSize:11},axisLine:false,tickLine:false,tickFormatter:v=>`$${v/1000}K`}),
+                React.createElement(Tooltip,{content:React.createElement(CustomTooltip,null)}),
+                React.createElement(Area,{type:'monotone',dataKey:'target',stroke:'rgba(255,255,255,0.15)',fill:'none',strokeDasharray:'4 4',name:'Target',strokeWidth:1.5,dot:false}),
+                React.createElement(Area,{type:'monotone',dataKey:'revenue',stroke:'#6c63ff',fill:'url(#revGrad)',name:'Revenue',strokeWidth:2.5,dot:false,activeDot:{r:5,fill:'#6c63ff'}})
+              )
+            )
+          ),
+          // Sales
+          React.createElement('div',{className:'chart-card',style:{animationDelay:'0.3s'}},
+            React.createElement('div',{className:'chart-card-header'},
+              React.createElement('div',null,
+                React.createElement('div',{className:'chart-title'},'Sales Analytics'),
+                React.createElement('div',{className:'chart-sub'},'Online vs Offline channels')
+              ),
+              React.createElement('div',{className:'chart-actions'},
+                ['week','month'].map(t=>React.createElement('div',{key:t,className:`chart-tab${chartTab2===t?' active':''}`,onClick:()=>setChartTab2(t)},t.charAt(0).toUpperCase()+t.slice(1)))
+              )
+            ),
+            React.createElement(ResponsiveContainer,{width:'100%',height:220},
+              React.createElement(BarChart,{data:MOCK_SALES,margin:{top:5,right:5,left:-10,bottom:5},barGap:4},
+                React.createElement('defs',null,
+                  React.createElement('linearGradient',{id:'onlineGrad',x1:'0',y1:'0',x2:'0',y2:'1'},
+                    React.createElement('stop',{offset:'0%',stopColor:'#6c63ff',stopOpacity:0.9}),
+                    React.createElement('stop',{offset:'100%',stopColor:'#4f46e5',stopOpacity:0.7})
+                  ),
+                  React.createElement('linearGradient',{id:'offlineGrad',x1:'0',y1:'0',x2:'0',y2:'1'},
+                    React.createElement('stop',{offset:'0%',stopColor:'#10d98a',stopOpacity:0.9}),
+                    React.createElement('stop',{offset:'100%',stopColor:'#059669',stopOpacity:0.7})
+                  )
+                ),
+                React.createElement(CartesianGrid,{strokeDasharray:'3 3',stroke:'rgba(255,255,255,0.05)',vertical:false}),
+                React.createElement(XAxis,{dataKey:'day',tick:{fill:'var(--text3)',fontSize:11},axisLine:false,tickLine:false}),
+                React.createElement(YAxis,{tick:{fill:'var(--text3)',fontSize:11},axisLine:false,tickLine:false,tickFormatter:v=>`$${v/1000}K`}),
+                React.createElement(Tooltip,{content:React.createElement(CustomTooltip,null)}),
+                React.createElement(Bar,{dataKey:'online',name:'Online',fill:'url(#onlineGrad)',radius:[4,4,0,0],maxBarSize:28}),
+                React.createElement(Bar,{dataKey:'offline',name:'Offline',fill:'url(#offlineGrad)',radius:[4,4,0,0],maxBarSize:28})
+              )
+            )
+          )
+        ),
+        // BOTTOM
+        React.createElement('div',{className:'bottom-grid'},
+          // ACTIVITY
+          React.createElement('div',{className:'activity-card'},
+            React.createElement('div',{className:'activity-header'},
+              React.createElement('div',{className:'activity-title'},'Recent Activity'),
+              React.createElement('div',{className:'see-all'},'View all →')
+            ),
+            React.createElement('div',{className:'activity-list'},
+              MOCK_ACTIVITIES.map((a,i)=>React.createElement('div',{key:a.id,className:'activity-item',style:{animationDelay:`${i*0.06}s`}},
+                React.createElement('div',{className:'activity-icon',style:{background:a.bg}},React.createElement(Icon,{name:a.icon,size:16,color:a.color})),
+                React.createElement('div',{className:'activity-info'},
+                  React.createElement('div',{className:'activity-name'},a.title),
+                  React.createElement('div',{className:'activity-meta'},a.meta)
+                ),
+                React.createElement('div',{className:'activity-right'},
+                  React.createElement('div',{className:'activity-amount',style:{color:a.amount.startsWith('+')?'var(--green)':a.amount.startsWith('-')?'var(--red)':'var(--text2)'}},a.amount),
+                  React.createElement('div',{className:'activity-time'},a.time),
+                  React.createElement('div',{style:{marginTop:4}},React.createElement('span',{className:`status-badge ${a.status}`},a.status))
+                )
+              ))
+            )
+          ),
+          // QUICK + PRODUCTS
+          React.createElement('div',null,
+            React.createElement('div',{className:'quick-card',style:{marginBottom:16}},
+              React.createElement('div',{className:'quick-title'},'Quick Actions'),
+              React.createElement('div',{className:'quick-grid'},
+                [{label:'Add Product',icon:'Package',color:'#ff9d42',bg:'rgba(255,157,66,0.12)',modal:'product'},
+                 {label:'Create Invoice',icon:'FileText',color:'#6c63ff',bg:'rgba(108,99,255,0.12)',modal:'invoice'},
+                 {label:'Add Customer',icon:'UserPlus',color:'#10d98a',bg:'rgba(16,217,138,0.12)',modal:'customer'},
+                 {label:'Generate Report',icon:'BarChart2',color:'#00d4ff',bg:'rgba(0,212,255,0.12)',modal:'report'}
+                ].map((q,i)=>React.createElement('div',{key:i,className:'quick-btn',onClick:()=>setModal(q.modal)},
+                  React.createElement('div',{className:'quick-btn-icon',style:{background:q.bg}},React.createElement(Icon,{name:q.icon,size:20,color:q.color})),
+                  React.createElement('div',{className:'quick-btn-label'},q.label)
+                ))
+              )
+            ),
+            React.createElement('div',{className:'products-card'},
+              React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}},
+                React.createElement('div',{style:{fontFamily:'var(--font-head)',fontSize:15,fontWeight:700}},'Top Products'),
+                React.createElement('div',{className:'tag'},'This month')
+              ),
+              PRODUCTS.map((p,i)=>React.createElement('div',{key:i,className:'product-row'},
+                React.createElement('div',{className:'product-rank'},i+1),
+                React.createElement('div',{className:'product-name'},p.name),
+                React.createElement('div',{className:'product-bar-wrap'},
+                  React.createElement('div',{className:'product-bar',style:{'--w':`${p.pct}%`,width:`${p.pct}%`,background:p.color}})
+                ),
+                React.createElement('div',{className:'product-value'},p.value)
+              ))
+            )
+          )
+        )
+      ),
+      // BOTTOM NAV (mobile)
+      React.createElement('nav',{className:'bottom-nav'},
+        [{id:'dashboard',icon:'LayoutDashboard',label:'Home'},
+         {id:'inventory',icon:'Package',label:'Stock'},
+         {id:'sales',icon:'TrendingUp',label:'Sales'},
+         {id:'finance',icon:'DollarSign',label:'Finance'},
+         {id:'settings',icon:'Settings',label:'Settings'}
+        ].map(item=>React.createElement('div',{key:item.id,className:`bottom-nav-item${activeNav===item.id?' active':''}`,onClick:()=>setActiveNav(item.id)},
+          React.createElement(Icon,{name:item.icon,size:20}),
+          React.createElement('span',{className:'bottom-nav-label'},item.label)
+        ))
+      )
+    ),
+    // MODAL
+    modal&&React.createElement(Modal,{modal,onClose:()=>setModal(null)})
+  );
+}
+
+// ===================== APP =====================
+function App(){
+  const [page,setPage]=useState('login');
+  return page==='login'
+    ?React.createElement(LoginPage,{onLogin:()=>setPage('dashboard')})
+    :React.createElement(Dashboard);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
